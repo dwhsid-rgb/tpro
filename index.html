@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>メモサイト</title>
+  <style>
+    :root{
+      --bg:#0b0d12; --card:#121624; --muted:#98a2b3; --text:#e6e9f2; --accent:#7c5cff;
+      --border: rgba(255,255,255,.08);
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --btn:#1b2236;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: radial-gradient(1200px 900px at 10% 0%, rgba(124,92,255,.18), transparent 55%),
+                  radial-gradient(900px 700px at 90% 10%, rgba(0,208,255,.12), transparent 45%),
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+    a{color:inherit; text-decoration:none}
+    .wrap{max-width:980px; margin:0 auto; padding:22px 16px 60px}
+    header{
+      display:flex; gap:12px; align-items:center; justify-content:space-between;
+      position:sticky; top:0; backdrop-filter: blur(10px);
+      background: rgba(11,13,18,.65);
+      border-bottom: 1px solid var(--border);
+      padding:14px 16px; margin:0 -16px 18px;
+      z-index:10;
+    }
+    .brand{display:flex; align-items:center; gap:10px}
+    .logo{
+      width:38px; height:38px; border-radius:12px; background:
+        linear-gradient(135deg, rgba(124,92,255,.9), rgba(0,208,255,.5));
+      box-shadow: var(--shadow);
+    }
+    .titlebox{display:flex; flex-direction:column; line-height:1.2}
+    .titlebox strong{font-size:15px}
+    .titlebox span{font-size:12px; color:var(--muted)}
+    .actions{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+    button{
+      appearance:none; border:1px solid var(--border);
+      background: var(--btn); color:var(--text);
+      padding:10px 12px; border-radius: 14px;
+      cursor:pointer; font-weight:650; letter-spacing:.02em;
+    }
+    button:hover{transform: translateY(-1px)}
+    button:active{transform: translateY(0)}
+    button.primary{background: linear-gradient(135deg, rgba(124,92,255,.95), rgba(124,92,255,.55)); border-color: rgba(124,92,255,.35)}
+    button.danger{background: rgba(255,77,109,.12); border-color: rgba(255,77,109,.25)}
+    button.ghost{background: transparent}
+    input[type="search"]{
+      width:100%; padding:12px 14px; border-radius: 14px;
+      border: 1px solid var(--border); background: rgba(18,22,36,.8); color: var(--text);
+      outline:none;
+    }
+    .grid{display:grid; grid-template-columns: repeat(12, 1fr); gap:12px}
+    .card{
+      grid-column: span 12;
+      background: rgba(18,22,36,.82);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .inner{padding:16px}
+    .listItem{
+      padding:16px;
+      display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+      border-top: 1px solid var(--border);
+    }
+    .listItem:first-child{border-top:none}
+    .liTitle{font-weight:800; font-size:16px}
+    .liMeta{color:var(--muted); font-size:12px; margin-top:6px}
+    .tag{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 10px; border-radius:999px;
+      background: rgba(124,92,255,.14); border:1px solid rgba(124,92,255,.22);
+      color: rgba(230,233,242,.95); font-size:12px; white-space:nowrap;
+    }
+    .content{
+      font-size:15px; line-height:1.85; white-space:pre-wrap;
+      color: rgba(230,233,242,.92);
+    }
+    .muted{color:var(--muted)}
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .spacer{flex:1}
+    .pill{
+      padding:7px 10px; border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      font-size:12px; color:var(--muted);
+    }
+    .notice{
+      padding:12px 14px; border-radius:14px;
+      border:1px dashed rgba(255,255,255,.16);
+      background: rgba(255,255,255,.03);
+      color: rgba(230,233,242,.88);
+      font-size:13px; line-height:1.6;
+    }
+    dialog{
+      border: 1px solid var(--border);
+      background: rgba(18,22,36,.98);
+      color: var(--text);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      width:min(720px, 92vw);
+    }
+    dialog::backdrop{background: rgba(0,0,0,.55)}
+    .modalHead{display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--border)}
+    .modalBody{padding:14px 16px}
+    .modalFoot{display:flex; gap:8px; justify-content:flex-end; padding:14px 16px; border-top:1px solid var(--border)}
+    label{display:block; font-size:12px; color:var(--muted); margin:10px 0 6px}
+    input[type="text"], textarea{
+      width:100%;
+      border:1px solid var(--border);
+      background: rgba(11,13,18,.35);
+      color: var(--text);
+      border-radius: 14px;
+      padding:12px 12px;
+      outline:none;
+      font-size:14px;
+    }
+    textarea{min-height:220px; resize:vertical; line-height:1.7}
+    .k{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo"></div>
+        <div class="titlebox">
+          <strong id="siteName">メモサイト</strong>
+          <span id="siteDesc">タイトル → タップで詳細 / ?edit=1 で編集</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="ghost" id="btnHome" title="一覧に戻る">一覧</button>
+        <button id="btnNew" class="primary" title="新規追加">＋新規</button>
+        <button id="btnExport" title="JSONで書き出し">書き出し</button>
+        <button id="btnImport" title="JSONを読み込み">読み込み</button>
+        <button id="btnReset" class="danger" title="初期化（この端末の保存データが消えます）">初期化</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card" style="grid-column: span 12;">
+        <div class="inner">
+          <div class="row" style="gap:12px">
+            <input id="search" type="search" placeholder="検索（タイトル/本文）" />
+            <span class="pill" id="editPill">閲覧モード</span>
+          </div>
+          <div style="height:10px"></div>
+          <div class="notice" id="notice"></div>
+        </div>
+      </div>
+
+      <div class="card" id="viewList" style="grid-column: span 12;">
+        <div class="inner">
+          <div class="row">
+            <strong>タイトル一覧</strong>
+            <span class="spacer"></span>
+            <span class="tag" id="countTag">0件</span>
+          </div>
+        </div>
+        <div id="list"></div>
+      </div>
+
+      <div class="card" id="viewDetail" style="grid-column: span 12; display:none;">
+        <div class="inner">
+          <div class="row">
+            <button class="ghost" id="btnBack">← 戻る</button>
+            <span class="spacer"></span>
+            <span class="tag" id="detailTag">詳細</span>
+          </div>
+          <div style="height:12px"></div>
+          <h2 id="detailTitle" style="margin:0 0 10px; font-size:22px; line-height:1.25;"></h2>
+          <div class="muted" id="detailMeta" style="font-size:12px; margin-bottom:14px"></div>
+          <div class="content" id="detailBody"></div>
+          <div style="height:16px"></div>
+          <div class="row">
+            <button id="btnEdit" class="primary">編集</button>
+            <button id="btnDup">複製</button>
+            <span class="spacer"></span>
+            <button id="btnDelete" class="danger">削除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="editor">
+    <div class="modalHead">
+      <strong id="editorTitle">編集</strong>
+      <span class="spacer"></span>
+      <span class="pill k" id="editorIdPill">ID: -</span>
+    </div>
+    <div class="modalBody">
+      <label>タイトル</label>
+      <input id="inTitle" type="text" placeholder="例：第1話 / 企画メモ / 参考リンク など" />
+      <label>本文</label>
+      <textarea id="inBody" placeholder="ここに本文。改行OK。"></textarea>
+      <div style="height:8px"></div>
+      <div class="notice">
+        この編集は <b>このブラウザ(端末)に保存</b> されます（localStorage）。別端末に移すときは「書き出し→読み込み」を使ってね。
+      </div>
+    </div>
+    <div class="modalFoot">
+      <button id="btnCancel">キャンセル</button>
+      <button id="btnSave" class="primary">保存</button>
+    </div>
+  </dialog>
+
+  <dialog id="importer">
+    <div class="modalHead">
+      <strong>JSON読み込み</strong>
+      <span class="spacer"></span>
+      <button class="ghost" id="btnCloseImport">閉じる</button>
+    </div>
+    <div class="modalBody">
+      <label>ここにJSONを貼り付け</label>
+      <textarea id="importText" placeholder='{"site":{"name":"..."},"posts":[...]}'></textarea>
+      <div style="height:8px"></div>
+      <div class="notice">
+        読み込むと <b>この端末のデータが上書き</b> されます。先に「書き出し」でバックアップ推奨。
+      </div>
+    </div>
+    <div class="modalFoot">
+      <button id="btnDoImport" class="primary">読み込む</button>
+    </div>
+  </dialog>
+
+  <script>
+    // ======= 超シンプルなデータ構造 =======
+    // { site: {name, desc}, posts: [{id,title,body,updatedAt,createdAt}] }
+    const STORAGE_KEY = "memo_site_v1";
+    const isEditMode = new URLSearchParams(location.search).get("edit") === "1";
+
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      data: loadData(),
+      query: "",
+      currentId: null,
+    };
+
+    function nowISO(){ return new Date().toISOString(); }
+    function uid(){
+      // 短いID（URL短くしたいので）
+      return Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 6);
+    }
+
+    function defaultData(){
+      return {
+        site: { name: "メモサイト", desc: "タイトル → タップで詳細 / ?edit=1 で編集" },
+        posts: [
+          { id: "welcome01", title: "使い方", body: "・一覧でタイトルをタップすると詳細へ\\n・編集したいときはURLに ?edit=1 を付ける\\n・端末を変えるなら「書き出し→読み込み」\\n\\n例： https://あなたのURL/?edit=1", createdAt: nowISO(), updatedAt: nowISO() },
+          { id: "sample02", title: "サンプル記事", body: "ここに本文を書いていく。\\n\\n用途例：\\n- 小説の各話\\n- 楽曲解説\\n- 企画メモ\\n- 参考リンク集", createdAt: nowISO(), updatedAt: nowISO() },
+        ]
+      };
+    }
+
+    function loadData(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return defaultData();
+        const parsed = JSON.parse(raw);
+        if(!parsed?.posts) return defaultData();
+        return parsed;
+      }catch(e){
+        return defaultData();
+      }
+    }
+    function saveData(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      render();
+    }
+
+    // ======= ルーティング（#/p/ID） =======
+    window.addEventListener("hashchange", onRoute);
+    function onRoute(){
+      const h = location.hash || "#/";
+      const m = h.match(/^#\/p\/([a-z0-9]+)/i);
+      if(m){
+        state.currentId = m[1];
+        showDetail(state.currentId);
+      }else{
+        state.currentId = null;
+        showList();
+      }
+    }
+
+    // ======= UI =======
+    function setNotice(){
+      const n = $("notice");
+      if(isEditMode){
+        n.innerHTML = "編集モードです。新規追加/編集/削除ができます。URLは <span class='k'>#/p/ID</span> 形式で短め。";
+        $("editPill").textContent = "編集モード";
+      }else{
+        n.innerHTML = "閲覧モードです。編集するなら URL末尾に <span class='k'>?edit=1</span> を付けて開いてね（例：<span class='k'>...?edit=1</span>）。";
+        $("editPill").textContent = "閲覧モード";
+      }
+    }
+
+    function fmtTime(iso){
+      try{
+        const d = new Date(iso);
+        return d.toLocaleString("ja-JP", { year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" });
+      }catch(e){ return ""; }
+    }
+
+    function filteredPosts(){
+      const q = state.query.trim().toLowerCase();
+      let posts = [...state.data.posts];
+      posts.sort((a,b)=> (b.updatedAt||"").localeCompare(a.updatedAt||""));
+      if(!q) return posts;
+      return posts.filter(p=>{
+        const t = (p.title||"").toLowerCase();
+        const b = (p.body||"").toLowerCase();
+        return t.includes(q) || b.includes(q);
+      });
+    }
+
+    function renderList(){
+      const posts = filteredPosts();
+      $("countTag").textContent = `${posts.length}件`;
+      const list = $("list");
+      list.innerHTML = "";
+      for(const p of posts){
+        const item = document.createElement("a");
+        item.href = `#/p/${p.id}`;
+        item.className = "listItem";
+        item.innerHTML = `
+          <div>
+            <div class="liTitle">${escapeHtml(p.title || "(無題)")}</div>
+            <div class="liMeta">更新：${escapeHtml(fmtTime(p.updatedAt || p.createdAt))} / ID：<span class="k">${escapeHtml(p.id)}</span></div>
+          </div>
+          <span class="tag">開く →</span>
+        `;
+        list.appendChild(item);
+      }
+    }
+
+    function showList(){
+      $("viewList").style.display = "";
+      $("viewDetail").style.display = "none";
+      renderList();
+    }
+
+    function showDetail(id){
+      const p = state.data.posts.find(x=>x.id === id);
+      if(!p){
+        // 存在しないIDなら一覧へ
+        location.hash = "#/";
+        return;
+      }
+      $("viewList").style.display = "none";
+      $("viewDetail").style.display = "";
+      $("detailTitle").textContent = p.title || "(無題)";
+      $("detailBody").textContent = p.body || "";
+      $("detailMeta").textContent = `作成：${fmtTime(p.createdAt)} / 更新：${fmtTime(p.updatedAt)} / ID：${p.id}`;
+      $("detailTag").textContent = "詳細";
+      // ボタン可否
+      $("btnEdit").disabled = !isEditMode;
+      $("btnDelete").disabled = !isEditMode;
+      $("btnDup").disabled = !isEditMode;
+    }
+
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[s]));
+    }
+
+    // ======= 編集ダイアログ =======
+    function openEditor(post){
+      $("editorTitle").textContent = post ? "編集" : "新規作成";
+      $("editorIdPill").textContent = `ID: ${post?.id || "(自動生成)"}`;
+      $("inTitle").value = post?.title || "";
+      $("inBody").value = post?.body || "";
+      $("editor").dataset.editingId = post?.id || "";
+      $("editor").showModal();
+      $("inTitle").focus();
+    }
+
+    function upsertPost({id, title, body}){
+      const t = (title||"").trim();
+      const b = (body||"").trim();
+      const now = nowISO();
+
+      if(id){
+        const p = state.data.posts.find(x=>x.id === id);
+        if(!p) return;
+        p.title = t || "(無題)";
+        p.body = b;
+        p.updatedAt = now;
+      }else{
+        const newId = uid();
+        state.data.posts.push({
+          id: newId,
+          title: t || "(無題)",
+          body: b,
+          createdAt: now,
+          updatedAt: now,
+        });
+        location.hash = `#/p/${newId}`;
+      }
+      saveData();
+    }
+
+    function deletePost(id){
+      const idx = state.data.posts.findIndex(x=>x.id === id);
+      if(idx < 0) return;
+      state.data.posts.splice(idx, 1);
+      saveData();
+      location.hash = "#/";
+    }
+
+    function duplicatePost(id){
+      const p = state.data.posts.find(x=>x.id === id);
+      if(!p) return;
+      const now = nowISO();
+      const newId = uid();
+      state.data.posts.push({
+        id: newId,
+        title: (p.title || "(無題)") + "（複製）",
+        body: p.body || "",
+        createdAt: now,
+        updatedAt: now,
+      });
+      saveData();
+      location.hash = `#/p/${newId}`;
+    }
+
+    // ======= エクスポート/インポート =======
+    function doExport(){
+      const json = JSON.stringify(state.data, null, 2);
+      // ダウンロード
+      const blob = new Blob([json], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "memo_site_backup.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function openImport(){
+      $("importText").value = "";
+      $("importer").showModal();
+      $("importText").focus();
+    }
+
+    function doImport(){
+      try{
+        const raw = $("importText").value.trim();
+        const parsed = JSON.parse(raw);
+        if(!parsed?.posts || !Array.isArray(parsed.posts)) throw new Error("形式が違うっぽい");
+        // 最低限補正
+        parsed.site = parsed.site || {name:"メモサイト", desc:""};
+        parsed.posts = parsed.posts.map(p=>({
+          id: String(p.id || uid()).replace(/[^a-z0-9]/ig,"").slice(0, 18) || uid(),
+          title: String(p.title || "(無題)"),
+          body: String(p.body || ""),
+          createdAt: p.createdAt || nowISO(),
+          updatedAt: p.updatedAt || p.createdAt || nowISO(),
+        }));
+        state.data = parsed;
+        saveData();
+        $("importer").close();
+        location.hash = "#/";
+      }catch(e){
+        alert("JSON読み込みに失敗： " + (e?.message || e));
+      }
+    }
+
+    function resetAll(){
+      if(!confirm("この端末の保存データを初期化します。よい？")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state.data = defaultData();
+      saveData();
+      location.hash = "#/";
+    }
+
+    // ======= イベント =======
+    $("search").addEventListener("input", (e)=>{
+      state.query = e.target.value;
+      if(!state.currentId) renderList();
+    });
+
+    $("btnHome").addEventListener("click", ()=> location.hash = "#/");
+    $("btnBack").addEventListener("click", ()=> history.length ? history.back() : (location.hash="#/"));
+
+    $("btnNew").addEventListener("click", ()=>{
+      if(!isEditMode){ alert("編集するには ?edit=1 で開いてね"); return; }
+      openEditor(null);
+    });
+
+    $("btnEdit").addEventListener("click", ()=>{
+      if(!isEditMode) return;
+      const id = state.currentId;
+      const p = state.data.posts.find(x=>x.id===id);
+      openEditor(p);
+    });
+
+    $("btnDelete").addEventListener("click", ()=>{
+      if(!isEditMode) return;
+      const id = state.currentId;
+      if(!id) return;
+      if(confirm("削除する？（戻せない）")) deletePost(id);
+    });
+
+    $("btnDup").addEventListener("click", ()=>{
+      if(!isEditMode) return;
+      const id = state.currentId;
+      if(!id) return;
+      duplicatePost(id);
+    });
+
+    $("btnCancel").addEventListener("click", ()=> $("editor").close());
+    $("btnSave").addEventListener("click", ()=>{
+      const editingId = $("editor").dataset.editingId || "";
+      upsertPost({
+        id: editingId || null,
+        title: $("inTitle").value,
+        body: $("inBody").value
+      });
+      $("editor").close();
+    });
+
+    $("btnExport").addEventListener("click", doExport);
+    $("btnImport").addEventListener("click", openImport);
+    $("btnCloseImport").addEventListener("click", ()=> $("importer").close());
+    $("btnDoImport").addEventListener("click", doImport);
+
+    $("btnReset").addEventListener("click", resetAll);
+
+    // 編集モード以外は危険操作を軽く抑制
+    function toggleEditButtons(){
+      $("btnNew").disabled = !isEditMode;
+      $("btnReset").disabled = !isEditMode;
+      $("btnImport").disabled = !isEditMode;
+    }
+
+    function render(){
+      $("siteName").textContent = state.data.site?.name || "メモサイト";
+      $("siteDesc").textContent = state.data.site?.desc || "タイトル → タップで詳細 / ?edit=1 で編集";
+      setNotice();
+      toggleEditButtons();
+      onRoute();
+    }
+
+    // 初回描画
+    render();
+  </script>
+</body>
+              </html>
